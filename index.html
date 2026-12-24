@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MaListe · mes animés</title>
+<meta name="theme-color" content="#12151c">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<style>
+:root{--fond:#12151c;--carte:#1c212c;--carte2:#272e3c;--trait:#343d4f;--texte:#f1f3f7;--doux:#a7b0c2;--accent:#ffc247;--encre:#1b1403;--ok:#6fd3a5;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;line-height:1.15;margin:0}
+h2{font-size:1.5rem;margin:2rem 0 1rem}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--fond);border-bottom:1px solid var(--trait)}
+.barre{max-width:1240px;margin:auto;padding:.7rem 1rem;display:flex;gap:.4rem 1.4rem;align-items:center;flex-wrap:wrap}
+.logo{font-size:1.45rem;font-weight:700;color:var(--accent);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:.2rem}
+nav a{color:var(--doux);text-decoration:none;padding:.45rem .75rem;border-radius:8px}
+nav a[aria-current]{color:var(--texte);background:var(--carte2)}
+main{max-width:1240px;margin:auto;padding:1rem 1rem 4rem}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1.2rem 1rem;align-items:start}
+.titre{background:none;border:0;padding:0;text-align:left;display:block;width:100%}
+.titre img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;display:block;background:var(--carte2)}
+.titre:hover b{color:var(--accent)}
+.titre b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:.5rem;font-weight:600;line-height:1.3}
+.petit{color:var(--doux);font-size:.88rem}
+.champs{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 1.5rem}
+.champs input,.champs select,.reg input{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:.6rem .75rem;min-width:0}
+.champs input[type=search]{flex:1 1 240px}
+.btn{background:var(--carte2);border:1px solid var(--trait);border-radius:8px;padding:.55rem .95rem;text-decoration:none;color:var(--texte);display:inline-block}
+.btn:hover{border-color:var(--accent)}
+.btn.fort,.btn[aria-pressed=true]{background:var(--accent);color:var(--encre);border-color:var(--accent);font-weight:600}
+.rang{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.info{background:var(--carte);border-radius:10px;padding:1.2rem;color:var(--doux)}
+.ligne{display:grid;grid-template-columns:52px 1fr auto;gap:.9rem;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--trait)}
+.ligne img{width:52px;height:74px;object-fit:cover;border-radius:6px;background:var(--carte2)}
+.lien{background:none;border:0;padding:0;text-align:left;font-weight:600}
+.lien:hover{color:var(--accent)}
+.jauge{height:5px;background:var(--carte2);border-radius:3px;margin-top:.4rem;max-width:320px}
+.jauge i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.heure{font-variant-numeric:tabular-nums;font-weight:600}
+dialog{width:min(900px,100%);max-width:100%;max-height:94vh;margin:auto;padding:0;border:1px solid var(--trait);border-radius:14px;background:var(--carte);color:var(--texte);overflow:auto}
+dialog::backdrop{background:#070910cc}
+.ban{height:180px;background:var(--carte2) center/cover}
+.fiche{padding:1.3rem}
+.haut{display:grid;grid-template-columns:150px 1fr;gap:1.2rem}
+.haut img{width:100%;border-radius:10px}
+.haut h2{margin:0 0 .3rem;font-size:1.7rem}
+.fermer{position:sticky;top:.6rem;float:right;margin:.6rem;z-index:2}
+.fiche h3{margin:1.5rem 0 .6rem;font-size:1.1rem}
+.persos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:.8rem}
+.persos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px}
+.persos div{font-size:.84rem;line-height:1.25}
+.reg{display:grid;gap:1rem;max-width:640px}
+.reg input{width:100%}
+footer{max-width:1240px;margin:auto;padding:1.2rem 1rem 2rem;border-top:1px solid var(--trait)}
+@media(max-width:560px){.haut{grid-template-columns:96px 1fr}.ban{height:110px}.haut h2{font-size:1.3rem}.grille{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.ligne{grid-template-columns:52px 1fr}.ligne>.rang{grid-column:2}}
+</style>
+</head>
+<body>
+<header><div class="barre"><a class="logo" href="#accueil">MaListe</a>
+<nav aria-label="Menu"><a href="#accueil">Accueil</a><a href="#recherche">Recherche</a><a href="#calendrier">Calendrier</a><a href="#liste">Ma liste</a><a href="#reglages">Réglages</a></nav></div></header>
+<main id="page"></main>
+<footer class="petit">Fiches et calendrier : <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>. Textes français : <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Disponibilités : <a href="https://www.justwatch.com/fr" target="_blank" rel="noopener">JustWatch</a>. Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.</footer>
+<dialog id="fiche" aria-label="Fiche de l’animé"></dialog>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), page=$("#page"), boite=$("#fiche");
+// Les textes viennent d'Internet : on les neutralise avant de les mettre dans la page.
+const h=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const url=u=>/^https?:\/\//.test(u||"")?h(u.replace(/^http:/,"https:")):"";
+const nom=m=>m.title.english||m.title.romaji||"Sans titre";
+
+/* ---------- Sauvegarde sur cet appareil ---------- */
+const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{alert("Impossible d’enregistrer sur cet appareil.");return false}};
+let liste=lire("maliste",{}), cleTmdb=lire("tmdb","");
+const ETATS={voir:"À voir",cours:"En cours",fini:"Terminé"};
+
+/* ---------- AniList ---------- */
+const cache=new Map();
+async function anilist(query,variables={}){
+  const corps=JSON.stringify({query,variables});
+  if(cache.has(corps))return cache.get(corps);
+  let r;
+  try{r=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:corps})}
+  catch{throw Error("AniList ne répond pas. Vérifie ta connexion, puis réessaie.")}
+  if(r.status===429)throw Error("Trop de demandes d’un coup. Attends une minute, puis réessaie.");
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.data)throw Error("AniList a renvoyé une erreur ("+r.status+"). Réessaie plus tard.");
+  cache.set(corps,j.data);return j.data;
+}
+const CARTE="id title{romaji english} coverImage{large} format episodes seasonYear averageScore";
+
+/* ---------- TMDB (facultatif) ---------- */
+async function tmdb(chemin,params={}){
+  const u=new URL("https://api.themoviedb.org/3"+chemin), opt={};
+  Object.entries({language:"fr-FR",...params}).forEach(([k,v])=>u.searchParams.set(k,v));
+  if(cleTmdb.length>40)opt.headers={Authorization:"Bearer "+cleTmdb};else u.searchParams.set("api_key",cleTmdb);
+  const r=await fetch(u,opt);
+  if(r.status===401)throw Error("Clé TMDB refusée. Vérifie-la dans Réglages.");
+  if(!r.ok)throw Error("TMDB a renvoyé une erreur ("+r.status+").");
+  return r.json();
+}
+async function infosFr(m){
+  const type=m.format==="MOVIE"?"movie":"tv";
+  const court=t=>t.replace(/\s*[:\-]?\s*(\d+(st|nd|rd|th) season|season \d+|part \d+|cour \d+|final season).*$/i,"").trim();
+  const essais=[...new Set([m.title.english,m.title.romaji].filter(Boolean).flatMap(t=>[t,court(t)]))].filter(Boolean);
+  for(const q of essais){
+    const res=(await tmdb("/search/"+type,{query:q})).results||[];
+    const t=res.find(x=>x.original_language==="ja"&&x.genre_ids?.includes(16))||res.find(x=>x.genre_ids?.includes(16));
+    if(t){const p=await tmdb(`/${type}/${t.id}/watch/providers`);return{nom:t.name||t.title,texte:t.overview,fr:p.results?.FR}}
+  }
+  return null;
+}
+
+/* ---------- Morceaux d'affichage ---------- */
+const FORMATS={TV:"Série",TV_SHORT:"Série courte",MOVIE:"Film",SPECIAL:"Spécial",OVA:"OAV",ONA:"Web",MUSIC:"Clip"};
+const carte=m=>`<button class="titre" data-fiche="${m.id}"><img loading="lazy" alt="" src="${url(m.coverImage.large)}"><b>${h(nom(m))}</b><span class="petit">${[FORMATS[m.format],m.seasonYear,m.averageScore&&m.averageScore+" %"].filter(Boolean).map(h).join(" · ")}</span></button>`;
+const grille=l=>l.length?`<div class="grille">${l.map(carte).join("")}</div>`:`<p class="info">Aucun résultat. Essaie le titre anglais ou japonais, ou enlève un filtre.</p>`;
+const charge=`<p class="info">Chargement…</p>`;
+const erreur=e=>`<div class="info" role="alert"><p>${h(e.message)}</p><button class="btn" data-recharge>Réessayer</button></div>`;
+let tour=0; // évite qu'une vieille réponse remplace la page actuelle
+
+/* ---------- Accueil ---------- */
+async function accueil(n){
+  const enCours=Object.values(liste).filter(a=>a.etat==="cours");
+  page.innerHTML=(enCours.length?`<h2>Reprendre</h2>${enCours.map(ligneListe).join("")}`:"")+`<div id="suite">${charge}</div>`;
+  const d=new Date(), saison=["WINTER","SPRING","SUMMER","FALL"][Math.floor(d.getMonth()/3)];
+  const r=await anilist(`query($s:MediaSeason,$a:Int){
+    tendance:Page(perPage:14){media(type:ANIME,isAdult:false,sort:TRENDING_DESC){${CARTE}}}
+    saison:Page(perPage:14){media(type:ANIME,isAdult:false,season:$s,seasonYear:$a,sort:POPULARITY_DESC){${CARTE}}}
+    top:Page(perPage:14){media(type:ANIME,isAdult:false,sort:SCORE_DESC){${CARTE}}}}`,{s:saison,a:d.getFullYear()});
+  if(n!==tour)return;
+  $("#suite").innerHTML=`<h2>Tendances</h2>${grille(r.tendance.media)}<h2>Cette saison</h2>${grille(r.saison.media)}<h2>Les mieux notés</h2>${grille(r.top.media)}`;
+}
+
+/* ---------- Recherche ---------- */
+const GENRES={Action:"Action",Adventure:"Aventure",Comedy:"Comédie",Drama:"Drame",Fantasy:"Fantastique",Horror:"Horreur","Mahou Shoujo":"Magical girl",Mecha:"Mecha",Music:"Musique",Mystery:"Mystère",Psychological:"Psychologique",Romance:"Romance","Sci-Fi":"Science-fiction","Slice of Life":"Tranche de vie",Sports:"Sport",Supernatural:"Surnaturel",Thriller:"Thriller"};
+const filtre={q:"",genre:"",annee:"",format:""};
+const options=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${h(k)}"${k===v?" selected":""}>${h(t)}</option>`).join("");
+let minuteur;
+function recherche(){
+  const an=new Date().getFullYear()+1, annees=Object.fromEntries(Array.from({length:an-1969},(_,i)=>[" "+(an-i),an-i]));
+  page.innerHTML=`<h2>Recherche</h2><form class="champs" id="form"><input type="search" name="q" placeholder="Titre d’un animé" aria-label="Titre" value="${h(filtre.q)}">
+  <select name="genre" aria-label="Genre"><option value="">Tous les genres</option>${options(GENRES,filtre.genre)}</select>
+  <select name="annee" aria-label="Année"><option value="">Toutes les années</option>${options(annees,filtre.annee)}</select>
+  <select name="format" aria-label="Format"><option value="">Tous les formats</option>${options({TV:"Série",MOVIE:"Film",OVA:"OAV",ONA:"Web"},filtre.format)}</select></form><div id="res"></div>`;
+  chercher(1);
+}
+async function chercher(p){
+  const n=++tour, res=$("#res");
+  if(p===1)res.innerHTML=charge;
+  try{
+    // Une valeur undefined n'est pas envoyée : le filtre est alors ignoré.
+    const r=await anilist(`query($p:Int,$q:String,$g:String,$a:Int,$f:MediaFormat,$t:[MediaSort]){Page(page:$p,perPage:30){pageInfo{hasNextPage} media(type:ANIME,isAdult:false,search:$q,genre:$g,seasonYear:$a,format:$f,sort:$t){${CARTE}}}}`,
+      {p,q:filtre.q||undefined,g:filtre.genre||undefined,a:+filtre.annee||undefined,f:filtre.format||undefined,t:filtre.q?["SEARCH_MATCH"]:["POPULARITY_DESC"]});
+    if(n!==tour)return;
+    $("#plus")?.remove();
+    if(p===1)res.innerHTML=grille(r.Page.media);else res.querySelector(".grille").insertAdjacentHTML("beforeend",r.Page.media.map(carte).join(""));
+    if(r.Page.pageInfo.hasNextPage)res.insertAdjacentHTML("beforeend",`<p id="plus"><button class="btn" data-plus="${p+1}">Afficher plus</button></p>`);
+  }catch(e){if(n!==tour)return;if(p===1)res.innerHTML=erreur(e);else alert(e.message)}
+}
+
+/* ---------- Calendrier ---------- */
+let jour=0;
+async function calendrier(n){
+  const debut=i=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d};
+  page.innerHTML=`<h2>Sorties de la semaine</h2><div class="rang">${Array.from({length:7},(_,i)=>`<button class="btn" data-jour="${i}" aria-pressed="${i===jour}">${i?debut(i).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"}):"Aujourd’hui"}</button>`).join("")}</div><p class="petit">Heures de diffusion au Japon, converties à ton heure. La sortie en France peut être plus tardive.</p><div id="res">${charge}</div>`;
+  const tout=[];
+  for(let p=1,suite=true;suite&&p<=3;p++){
+    const r=await anilist(`query($p:Int,$a:Int,$b:Int){Page(page:$p,perPage:50){pageInfo{hasNextPage} airingSchedules(airingAt_greater:$a,airingAt_lesser:$b,sort:TIME){airingAt episode media{id isAdult title{romaji english} coverImage{large}}}}}`,{p,a:debut(jour)/1000-1,b:debut(jour+1)/1000});
+    if(n!==tour)return;
+    tout.push(...r.Page.airingSchedules);suite=r.Page.pageInfo.hasNextPage;
+  }
+  const l=tout.filter(x=>x.media&&!x.media.isAdult);
+  $("#res").innerHTML=l.length?l.map(x=>`<div class="ligne"><img loading="lazy" alt="" src="${url(x.media.coverImage.large)}"><div><button class="lien" data-fiche="${x.media.id}">${h(nom(x.media))}</button><div class="petit">Épisode ${x.episode}${liste[x.media.id]?" · dans ta liste":""}</div></div><span class="heure">${new Date(x.airingAt*1000).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</span></div>`).join(""):`<p class="info">Aucune sortie prévue ce jour-là.</p>`;
+}
+
+/* ---------- Ma liste ---------- */
+let onglet="cours";
+const ligneListe=a=>`<div class="ligne"><img loading="lazy" alt="" src="${url(a.image)}"><div><button class="lien" data-fiche="${a.id}">${h(a.nom)}</button><div class="petit">Épisode ${a.vu}${a.total?" sur "+a.total:""}</div>${a.total?`<div class="jauge"><i style="width:${Math.min(100,a.vu/a.total*100)}%"></i></div>`:""}</div><div class="rang"><button class="btn" data-ep="-1" data-id="${a.id}" aria-label="Retirer un épisode">−</button><button class="btn" data-ep="1" data-id="${a.id}" aria-label="Épisode suivant vu">+1</button></div></div>`;
+function maListe(){
+  const tous=Object.values(liste), l=tous.filter(a=>a.etat===onglet).sort((a,b)=>b.maj-a.maj);
+  page.innerHTML=`<h2>Ma liste</h2><div class="rang">${Object.entries(ETATS).map(([k,t])=>`<button class="btn" data-onglet="${k}" aria-pressed="${k===onglet}">${t} (${tous.filter(a=>a.etat===k).length})</button>`).join("")}</div>${l.map(ligneListe).join("")||`<p class="info">Rien ici pour l’instant. Ouvre une fiche et choisis « ${ETATS[onglet]} ».</p>`}`;
+}
+function changerEp(id,d){
+  const a=liste[id];if(!a)return;
+  a.vu=Math.max(0,a.vu+d);if(a.total)a.vu=Math.min(a.total,a.vu);
+  if(a.total&&a.vu===a.total)a.etat="fini";else if(a.vu>0)a.etat="cours";
+  a.maj=Date.now();ecrire("maliste",liste);
+}
+
+/* ---------- Réglages ---------- */
+function reglages(){
+  page.innerHTML=`<h2>Réglages</h2><div class="reg"><form id="tmdb" class="reg"><label for="cle"><b>Clé TMDB</b> (facultative)</label><input id="cle" type="password" autocomplete="off" value="${h(cleTmdb)}"><span class="petit">Elle ajoute les synopsis en français et les plateformes disponibles en France. Crée-la gratuitement sur <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a>. Elle reste sur cet appareil et n’est envoyée qu’à TMDB.</span><div class="rang"><button class="btn fort">Enregistrer la clé</button><span id="msg" role="status"></span></div></form>
+  <h2>Sauvegarde</h2><span class="petit">Ta liste est gardée dans ce navigateur. Exporte-la avant de vider ses données ou pour la passer sur un autre appareil.</span><div class="rang"><button class="btn" data-export>Exporter ma liste</button><label class="btn">Importer une liste<input type="file" id="import" accept=".json" hidden></label></div></div>`;
+}
+
+/* ---------- Fiche ---------- */
+let ouvert=null;
+const boutonsEtat=id=>`<div class="rang" id="etats">${Object.entries(ETATS).map(([k,t])=>`<button class="btn" data-etat="${k}" aria-pressed="${liste[id]?.etat===k}">${t}</button>`).join("")}${liste[id]?`<button class="btn" data-retirer>Retirer</button>`:""}</div>`;
+async function fiche(id){
+  ouvert={id};boite.innerHTML=`<button class="btn fermer" data-fermer>Fermer</button><div class="fiche">${charge}</div>`;if(!boite.open)boite.showModal();
+  let m;
+  try{m=(await anilist(`query($id:Int){Media(id:$id){${CARTE} status duration genres description(asHtml:false) bannerImage siteUrl nextAiringEpisode{episode airingAt} studios(isMain:true){nodes{name}} trailer{id site} externalLinks{site url type language} characters(sort:[ROLE,RELEVANCE],perPage:8){nodes{name{full} image{medium}}} recommendations(sort:RATING_DESC,perPage:6){nodes{mediaRecommendation{${CARTE} type isAdult}}}}}`,{id})).Media}
+  catch(e){if(ouvert?.id===id)boite.querySelector(".fiche").innerHTML=erreur(e);return}
+  if(ouvert?.id!==id)return;ouvert=m;
+  const STATUT={FINISHED:"Terminé",RELEASING:"En diffusion",NOT_YET_RELEASED:"À venir",CANCELLED:"Annulé",HIATUS:"En pause"};
+  const propre=new DOMParser().parseFromString(m.description||"","text/html").body.textContent;
+  const liens=m.externalLinks.filter(l=>l.type==="STREAMING"&&url(l.url)), reco=m.recommendations.nodes.map(x=>x.mediaRecommendation).filter(x=>x&&x.type==="ANIME"&&!x.isAdult), pro=m.nextAiringEpisode;
+  boite.innerHTML=`<button class="btn fermer" data-fermer>Fermer</button>${url(m.bannerImage)?`<div class="ban" style="background-image:url(&quot;${url(m.bannerImage)}&quot;)"></div>`:""}<div class="fiche"><div class="haut"><img alt="" src="${url(m.coverImage.large)}"><div><h2>${h(nom(m))}</h2><p class="petit">${h(m.title.romaji)}</p><p>${[FORMATS[m.format],m.seasonYear,STATUT[m.status],m.episodes&&m.episodes+" épisodes",m.duration&&m.duration+" min",m.averageScore&&m.averageScore+" %"].filter(Boolean).map(h).join(" · ")}</p><p class="petit">${m.genres.map(g=>h(GENRES[g]||g)).join(", ")}${m.studios.nodes[0]?" · "+h(m.studios.nodes[0].name):""}</p>${pro?`<p>Épisode ${pro.episode} : ${new Date(pro.airingAt*1000).toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}</p>`:""}${boutonsEtat(m.id)}</div></div>
+  <h3>Où regarder</h3><div id="ou"><div class="rang">${liens.map(l=>`<a class="btn" target="_blank" rel="noopener" href="${url(l.url)}">${h(l.site)}${l.language?" ("+h(l.language)+")":""}</a>`).join("")||"Aucune plateforme indiquée par AniList."}</div><p class="petit">Liens mondiaux d’AniList : certains peuvent être indisponibles en France.</p></div><div id="fr"></div>
+  <h3>Synopsis</h3><p id="syn" style="white-space:pre-line">${h(propre||"Pas de synopsis.")}</p>
+  ${m.trailer?.site==="youtube"?`<p><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${encodeURIComponent(m.trailer.id)}">Voir la bande-annonce sur YouTube</a></p>`:""}
+  ${m.characters.nodes.length?`<h3>Personnages</h3><div class="persos">${m.characters.nodes.map(c=>`<div><img loading="lazy" alt="" src="${url(c.image.medium)}">${h(c.name.full)}</div>`).join("")}</div>`:""}
+  ${reco.length?`<h3>Dans le même style</h3>${grille(reco)}`:""}</div>`;
+  boite.scrollTop=0;
+  if(!cleTmdb){$("#fr").innerHTML=`<p class="petit">Ajoute une clé TMDB dans <a href="#reglages" data-fermer>Réglages</a> pour voir les plateformes en France et le synopsis en français.</p>`;return}
+  try{
+    const t=await infosFr(m);if(ouvert!==m)return;
+    if(!t){$("#fr").innerHTML=`<p class="petit">Titre introuvable sur TMDB.</p>`;return}
+    if(t.texte)$("#syn").textContent=t.texte;
+    const f=t.fr||{},g=[["Abonnement",f.flatrate],["Gratuit",[...(f.free||[]),...(f.ads||[])]],["Location ou achat",[...(f.rent||[]),...(f.buy||[])]]].filter(x=>x[1]?.length);
+    $("#fr").innerHTML=`<p><b>En France, pour « ${h(t.nom)} »</b></p>${g.map(([n,l])=>`<p>${n} : ${[...new Set(l.map(x=>x.provider_name))].map(h).join(", ")}</p>`).join("")||"<p>Aucune plateforme connue pour l’instant.</p>"}${url(f.link)?`<a class="btn fort" target="_blank" rel="noopener" href="${url(f.link)}">Voir les offres</a>`:""}<p class="petit">Source : JustWatch, via TMDB. La saison exacte peut varier.</p>`;
+  }catch(e){if(ouvert===m)$("#fr").innerHTML=`<p class="petit">${h(e.message)}</p>`}
+}
+
+/* ---------- Navigation et clics ---------- */
+const PAGES={accueil,recherche,calendrier,liste:maListe,reglages};
+async function route(){
+  const p=PAGES[location.hash.slice(1)]?location.hash.slice(1):"accueil", n=++tour;
+  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+p?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  try{await PAGES[p](n)}catch(e){if(n===tour)($("#res")||$("#suite")||page).innerHTML=erreur(e)}
+}
+addEventListener("hashchange",()=>{scrollTo(0,0);route()});
+document.addEventListener("click",e=>{
+  if(e.target===boite)return boite.close();
+  const b=e.target.closest("button,a");if(!b)return;const d=b.dataset;
+  if("fermer" in d)boite.close();
+  else if(d.fiche)fiche(+d.fiche);
+  else if(d.plus)chercher(+d.plus);
+  else if(d.jour){jour=+d.jour;route()}
+  else if(d.onglet){onglet=d.onglet;maListe()}
+  else if(d.ep){changerEp(d.id,+d.ep);route()}
+  else if("recharge" in d)boite.open?fiche(ouvert.id):route();
+  else if(d.etat){
+    const m=ouvert,a=liste[m.id]||{vu:0};
+    liste[m.id]={...a,id:m.id,nom:nom(m),image:m.coverImage.large,total:m.episodes,etat:d.etat,vu:d.etat==="fini"&&m.episodes?m.episodes:a.vu,maj:Date.now()};
+    ecrire("maliste",liste);$("#etats").outerHTML=boutonsEtat(m.id);
+  }
+  else if("retirer" in d){delete liste[ouvert.id];ecrire("maliste",liste);$("#etats").outerHTML=boutonsEtat(ouvert.id)}
+  else if("export" in d){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(liste,null,2)],{type:"application/json"}));a.download="maliste.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+});
+boite.addEventListener("close",()=>{ouvert=null;if(["","#accueil","#liste"].includes(location.hash))route()});
+document.addEventListener("input",e=>{if(e.target.form?.id!=="form")return;filtre[e.target.name]=e.target.value;clearTimeout(minuteur);minuteur=setTimeout(()=>{if($("#res"))chercher(1)},450)});
+document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="tmdb"){cleTmdb=$("#cle").value.trim();if(ecrire("tmdb",cleTmdb))$("#msg").textContent=cleTmdb?"Clé enregistrée.":"Clé supprimée."}});
+document.addEventListener("change",async e=>{
+  if(e.target.id!=="import"||!e.target.files[0])return;
+  try{
+    const j=JSON.parse(await e.target.files[0].text()),propre={};
+    for(const a of Object.values(j))if(Number.isInteger(a?.id)&&ETATS[a.etat])propre[a.id]={id:a.id,nom:String(a.nom),image:String(a.image),total:Number(a.total)||null,etat:a.etat,vu:Math.max(0,Number(a.vu)||0),maj:Number(a.maj)||0};
+    if(!Object.keys(propre).length)throw 0;
+    liste={...liste,...propre};ecrire("maliste",liste);location.hash="liste";
+  }catch{alert("Ce fichier n’est pas une liste MaListe valide.")}
+});
+route();
+// En ligne (HTTPS), le site devient installable. Ouvert depuis un fichier, cette partie est ignorée.
+if(location.protocol.startsWith("http")){
+  const l=document.createElement("link");l.rel="manifest";l.href="manifest.json";document.head.append(l);
+  navigator.serviceWorker?.register("service-worker.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
